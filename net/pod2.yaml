@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: pod2-ing-eg
+spec:
+  podSelector:
+    matchLabels:
+      run: pod2
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          run: pod1
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          run: pod1

@@ -1,0 +1,17 @@
+apiVersion: quota.openshift.io/v1
+kind: ClusterResourceQuota
+metadata:
+  name: orange-crq
+spec:
+  quota:
+    hard:
+      cpu: "2"
+      memory: 2Gi
+  selector:
+    annotations: null
+    labels:
+      matchLabels:
+        env: orange
+status:
+  namespaces: null
+  total: {}

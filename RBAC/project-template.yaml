@@ -1,0 +1,69 @@
+apiVersion: template.openshift.io/v1
+kind: Template
+metadata:
+  name: project-request
+objects:
+- apiVersion: project.openshift.io/v1
+  kind: Project
+  metadata:
+    annotations:
+      openshift.io/description: ${PROJECT_DESCRIPTION}
+      openshift.io/display-name: ${PROJECT_DISPLAYNAME}
+      openshift.io/requester: ${PROJECT_REQUESTING_USER}
+    name: ${PROJECT_NAME}
+  spec: {}
+  status: {}
+- apiVersion: rbac.authorization.k8s.io/v1
+  kind: RoleBinding
+  metadata:
+    name: admin
+    namespace: ${PROJECT_NAME}
+  roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: ClusterRole
+    name: admin
+  subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: User
+    name: ${PROJECT_ADMIN_USER}
+- apiVersion: v1
+  kind: ResourceQuota
+  metadata:
+    name: ${PROJECT_NAME}-rquota
+  spec:
+    hard:
+      requests.cpu: "1"
+      requests.memory: "1Gi"
+      limits.cpu: "2"
+      limits.memory: "2Gi"
+      configmaps: "10"
+      persistentvolumeclaims: "4"
+      pods: "4"
+      replicationcontrollers: "20"
+      secrets: "10"
+      services: "10"
+      services.loadbalancers: "2"
+- apiVersion: v1
+  kind: LimitRange
+  metadata:
+    name: ${PROJECT_NAME}-limitrange
+  spec:
+    limits:
+    - default: # this section defines default limits
+        cpu: 1000m
+        memory: 1Gi
+      defaultRequest: # this section defines default requests
+        cpu: 100m
+        memory: 128Mi
+      max: # max and min define the limit range
+        cpu: "1"
+      min:
+        cpu: 100m
+      type: Container
+  
+parameters:
+- name: PROJECT_NAME
+- name: PROJECT_DISPLAYNAME
+- name: PROJECT_DESCRIPTION
+- name: PROJECT_ADMIN_USER
+- name: PROJECT_REQUESTING_USER

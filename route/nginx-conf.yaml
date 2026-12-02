@@ -1,0 +1,21 @@
+apiVersion: v1
+data:
+  nginx.conf: |2-
+
+    events {}
+    http {
+      server {
+        listen 8443 ssl;
+        server_name tlsapp.apps-crc.testing;
+
+        ssl_certificate /etc/nginx/tls/tls.crt;
+        ssl_certificate_key /etc/nginx/tls/tls.key;
+
+        location / {
+          return 200 "Hello from Passthrough TLS\n";
+        }
+      }
+    }
+kind: ConfigMap
+metadata:
+  name: nginx-conf
